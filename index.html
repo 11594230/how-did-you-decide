@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How did you decide?</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚑</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="cases.js"></script>
+<style>
+:root{
+  color-scheme: light;
+  --paper:#F3F6F4; --panel:#FFFFFF; --panel2:#E8EEEA; --ink:#15201A; --muted:#56655C; --line:#CBD6CF;
+  --green:#0B6E3F; --hivis:#F2C200; --focus:#1A5FB4;
+  --d-discharge:#6F8796; --d-gp:#5B5FC7; --d-miu:#1F8A8A; --d-ed:#A23B72;
+  --r-appropriate:#0B6E3F; --r-acceptable:#3F8F63; --r-notideal:#B87300; --r-unsafe:#B3261E;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --display:"Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --paper:#111A15; --panel:#1A251F; --panel2:#24312A; --ink:#E9F0EB; --muted:#A3B3A9; --line:#34443A;
+    --green:#3FBF7F; --focus:#7FB2FF;
+    --d-discharge:#93ABBA; --d-gp:#8F93F0; --d-miu:#4FC0BF; --d-ed:#D873A8;
+    --r-appropriate:#3FBF7F; --r-acceptable:#7CC79C; --r-notideal:#E5A43A; --r-unsafe:#F07167;
+  }
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+body.host{font-size:20px}
+.strip{height:14px;background:
+  repeating-linear-gradient(90deg,var(--hivis) 0 28px,var(--green) 28px 56px);}
+.strip::after{content:"";display:block;height:7px;margin-top:-7px;background:
+  repeating-linear-gradient(90deg,var(--green) 0 28px,var(--hivis) 28px 56px);}
+main{max-width:1500px;margin:0 auto;padding:22px clamp(14px,3vw,40px) 60px}
+body.player main{max-width:620px}
+h1,h2,h3{margin:0;line-height:1.1}
+.title{font-family:var(--display);font-weight:800;font-size:clamp(40px,6vw,84px);letter-spacing:-.5px}
+body.player .title{font-size:46px}
+.lede{font-size:1.1em;max-width:60ch;color:var(--muted);margin:10px 0 22px}
+.muted{color:var(--muted)} .small{font-size:.85em}
+p{margin:.4em 0}
+button{font:inherit;color:inherit}
+.btn{border:2px solid var(--ink);background:transparent;border-radius:10px;padding:12px 22px;font-weight:700;cursor:pointer;min-height:48px}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.ghost{border-color:var(--line);color:var(--muted)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.wide{width:100%}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:14px 0;max-width:60ch;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:3px;accent-color:var(--green)}
+input[type=text]{font:inherit;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);margin-top:6px}
+input[type=text]:focus{border-color:var(--green);outline:none}
+label.field{display:block;margin:14px 0;font-weight:700}
+.err{color:var(--r-unsafe);font-weight:700;min-height:1.5em}
+.demo{background:var(--hivis);color:#15201A;padding:8px 14px;border-radius:8px;font-weight:700;margin-bottom:16px;font-size:15px}
+
+/* case card */
+.case{background:var(--panel);border:1px solid var(--line);border-left:8px solid var(--green);border-radius:6px 14px 14px 6px;padding:20px 24px}
+.casehead{display:flex;align-items:baseline;gap:14px;margin-bottom:10px}
+.caseid{font-family:var(--display);font-weight:800;font-size:2.1em;line-height:1;color:var(--green)}
+.casehead h2{font-family:var(--display);font-weight:700;font-size:1.6em}
+.pres{font-size:1.05em;max-width:70ch}
+.quote{margin:14px 0;padding:12px 16px;background:var(--panel2);border-radius:10px;font-style:italic;font-size:1.05em}
+.quote span{display:block;font-style:normal;font-weight:700;font-size:.8em;color:var(--muted);margin-bottom:2px}
+.obs{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.obs h3{font-size:.85em;color:var(--muted)}
+.obs p{font-weight:700}
+
+/* host layout */
+.hostbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.stages{display:flex;gap:6px;flex-wrap:wrap}
+.stage{padding:6px 14px;border-radius:999px;background:var(--panel2);color:var(--muted);font-weight:700;font-size:.8em}
+.stage.on{background:var(--ink);color:var(--paper)}
+.stage.done{color:var(--ink)}
+.sessioncode{font-weight:700;color:var(--muted);font-size:.85em}
+.split2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+.progress{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.bignum{font-family:var(--display);font-weight:800;font-size:5em;line-height:.9}
+.bignum small{font-size:.4em;color:var(--muted);font-weight:700}
+.meter{height:14px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:12px 0 18px}
+.meter i{display:block;height:100%;background:var(--green);transition:width .4s}
+.instruct{font-size:1.05em}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.lobby{display:grid;grid-template-columns:auto 1fr;gap:48px;align-items:start}
+.joinbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center}
+.qr{width:300px;height:300px;display:block;margin:8px auto;background:#fff;padding:10px;border-radius:8px}
+.url{font-weight:700;word-break:break-all;max-width:300px;margin:6px auto 14px}
+.code{font-family:var(--display);font-weight:800;font-size:5.5em;letter-spacing:8px;line-height:1}
+.count{font-size:1.4em;margin:8px 0}
+.count b{font-family:var(--display);font-size:1.6em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{background:var(--panel2);border-radius:999px;padding:6px 8px 6px 14px;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.chip button{border:0;background:transparent;cursor:pointer;color:var(--muted);font-size:1.1em;padding:0 6px;line-height:1}
+.chip.plain{padding:6px 14px}
+
+/* dashboard */
+.dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;min-width:0}
+.panel h3{font-family:var(--display);font-weight:700;font-size:1.45em;margin-bottom:10px}
+.qcell{grid-column:span 3;min-width:0}
+.span4{grid-column:span 4}.span5{grid-column:span 5}.span6{grid-column:span 6}.span7{grid-column:span 7}.span8{grid-column:span 8}.span12{grid-column:span 12}
+.drow{margin:10px 0 14px}
+.dlabel{display:flex;justify-content:space-between;gap:8px;font-weight:700;align-items:center}
+.bar{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:.8em}
+.bar .track{flex:1;height:18px;background:var(--panel2);border-radius:4px;overflow:hidden}
+.bar .fill{height:100%;border-radius:4px;transition:width .5s}
+.bar .lab{width:5.2em;color:var(--muted)}
+.bar .n{width:2em;text-align:right;font-weight:700}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.8em;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.badge{display:inline-block;font-size:.72em;font-weight:700;padding:3px 10px;border-radius:999px;color:#fff;white-space:nowrap}
+.badge.appropriate{background:var(--r-appropriate)}.badge.acceptable{background:var(--r-acceptable)}
+.badge.notideal{background:var(--r-notideal)}.badge.unsafe{background:var(--r-unsafe)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .badge{color:#111A15}}
+.stack{display:flex;height:30px;border-radius:6px;overflow:hidden;background:var(--panel2);margin:4px 0 12px}
+.stack span{height:100%;transition:width .5s}
+.stat{display:flex;gap:24px;flex-wrap:wrap}
+.stat div{min-width:7em}
+.stat b{display:block;font-family:var(--display);font-size:2.6em;line-height:1}
+.asked{list-style:none;padding:0;margin:0}
+.asked li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:8px 0;font-size:.88em}
+.asked .track{grid-column:1 / -1;height:10px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.asked .fill{height:100%;background:var(--muted)}
+.asked li.key .fill{background:var(--green)}
+.keytag{color:var(--green);font-weight:700}
+.truth{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.truth h3{font-size:1em;color:var(--hivis);font-family:var(--body);font-weight:700}
+.truth .big{font-family:var(--display);font-weight:800;font-size:2.6em;line-height:1;margin:4px 0 8px}
+.truth ul{margin:10px 0 0;padding-left:1.1em}
+.truth li{margin:6px 0}
+.dxchips{display:flex;flex-wrap:wrap;gap:8px}
+.dxchips span{background:var(--panel2);border-radius:8px;padding:4px 10px;font-size:.85em}
+.dxchips b{color:var(--muted);margin-left:4px}
+
+/* player */
+.join{margin-top:10px}
+.choices{display:grid;gap:10px;margin:10px 0}
+.choice{border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:14px 16px;text-align:left;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:56px}
+.choice::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c,var(--muted));flex:none}
+.choice[aria-pressed="true"]{border-color:var(--c,var(--green));box-shadow:inset 0 0 0 2px var(--c,var(--green));background:var(--panel2)}
+.conf{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0 2px}
+.conf button{border:2px solid var(--line);background:var(--panel);border-radius:8px;padding:10px 0;font-weight:700;cursor:pointer;min-height:44px}
+.conf button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.confends{display:flex;justify-content:space-between;font-size:.8em;color:var(--muted)}
+.sect{margin-top:22px}
+.sect h3{font-family:var(--display);font-weight:700;font-size:1.6em}
+.asks{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
+.ask{width:100%;border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;font-weight:700}
+.ask:disabled{cursor:default}
+.ask.locked{opacity:.45}
+.ask.got{border-color:var(--green);background:var(--panel2);opacity:1}
+.ask .find{display:block;font-weight:400;margin-top:6px;color:var(--ink)}
+.left{font-weight:700;color:var(--green)}
+details.casewrap summary{cursor:pointer;font-weight:700;margin-bottom:10px}
+.locked-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px}
+.locked-card .big{font-family:var(--display);font-weight:800;font-size:2em;line-height:1.05}
+.wait{display:flex;align-items:center;gap:10px;color:var(--muted);margin-top:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--green);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.verdict{background:var(--ink);color:var(--paper);border-radius:14px;padding:18px 20px;margin-top:10px}
+.verdict .small{color:var(--hivis);font-weight:700}
+.verdict .big{font-family:var(--display);font-weight:800;font-size:2.1em;line-height:1.05;margin-top:4px}
+.mine{display:grid;gap:8px;margin:14px 0}
+.mine div{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.keylist{list-style:none;padding:0;margin:8px 0}
+.keylist li{padding:8px 0;border-bottom:1px dashed var(--line)}
+.keylist b{display:block}
+.points{padding-left:1.1em}.points li{margin:8px 0}
+.start{max-width:900px;margin-top:20px}
+
+@media (max-width:1000px){
+  .split2,.lobby{grid-template-columns:1fr}
+  .span4,.span5,.span6,.span7,.span8{grid-column:span 12}
+  .qcell{grid-column:span 6}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="strip" aria-hidden="true"></div>
+<main id="app"><p class="muted">Loading…</p></main>
+<script>
+"use strict";
+const params = new URLSearchParams(location.search);
+const IS_HOST = params.has("host");
+const FB = window.FIREBASE_CONFIG || {};
+const CFG = window.HDYD_CONFIG || {};
+const DEMO = params.has("demo") || !FB.apiKey || String(FB.apiKey).includes("PASTE");
+const CASES = window.HDYD_CASES;
+const DECISIONS = window.HDYD_DECISIONS;
+const DEC = Object.fromEntries(DECISIONS.map(d => [d.id, d]));
+const RATING = {
+  appropriate: { label: "Appropriate", safe: true },
+  acceptable:  { label: "Acceptable",  safe: true },
+  notideal:    { label: "Not ideal",   safe: false },
+  unsafe:      { label: "Unsafe",      safe: false }
+};
+const MAX_PICKS = CFG.maxPicks || 3;
+const STAGES = ["first", "investigate", "results", "reveal"];
+const STAGE_LABEL = { first: "First look", investigate: "Investigate", results: "Results", reveal: "Outcome" };
+const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+
+const app = document.getElementById("app");
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const rid = () => Math.random().toString(36).slice(2, 10);
+const root = code => "games/D_" + code;
+const dcol = id => `var(--d-${id})`;
+const badge = r => r ? `<span class="badge ${r}">${RATING[r].label}</span>` : "";
+const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const fmt1 = n => n == null ? "–" : (Math.round(n * 10) / 10).toString();
+const PSTORE = DEMO ? sessionStorage : localStorage;
+const demoBanner = () => DEMO ? `<div class="demo">Demo mode: works between tabs on this computer only.</div>` : "";
+
+/* ---------------- database ---------------- */
+function loadScript(src){
+  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+}
+function makeDemoDB(){
+  const KEY = "hdyd-demo-db";
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } };
+  const getAt = (o, p) => p.split("/").filter(Boolean).reduce((x, k) => x == null ? undefined : x[k], o);
+  const setAt = (o, p, v) => {
+    const ks = p.split("/").filter(Boolean); let x = o;
+    for (let i = 0; i < ks.length - 1; i++){ if (typeof x[ks[i]] !== "object" || x[ks[i]] === null) x[ks[i]] = {}; x = x[ks[i]]; }
+    if (v === null || v === undefined) delete x[ks[ks.length - 1]]; else x[ks[ks.length - 1]] = JSON.parse(JSON.stringify(v));
+  };
+  const listeners = [];
+  const notify = () => {
+    const db = read();
+    listeners.slice().forEach(l => { const v = getAt(db, l.path) ?? null; const j = JSON.stringify(v); if (j !== l.last){ l.last = j; l.cb(v); } });
+  };
+  window.addEventListener("storage", e => { if (e.key === KEY) notify(); });
+  const write = fn => { const db = read(); fn(db); localStorage.setItem(KEY, JSON.stringify(db)); notify(); };
+  return {
+    get: async p => getAt(read(), p) ?? null,
+    set: async (p, v) => write(db => setAt(db, p, v)),
+    update: async (p, o) => write(db => { for (const k in o) setAt(db, p + "/" + k, o[k]); }),
+    remove: async p => write(db => setAt(db, p, null)),
+    on: (p, cb) => {
+      const v = getAt(read(), p) ?? null;
+      const l = { path: p, cb, last: JSON.stringify(v) };
+      listeners.push(l); setTimeout(() => cb(v));
+      return () => { const i = listeners.indexOf(l); if (i >= 0) listeners.splice(i, 1); };
+    }
+  };
+}
+async function makeFirebaseDB(){
+  await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
+  await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js");
+  firebase.initializeApp(FB);
+  const db = firebase.database();
+  return {
+    get: async p => (await db.ref(p).get()).val(),
+    set: (p, v) => db.ref(p).set(v),
+    update: (p, o) => db.ref(p).update(o),
+    remove: p => db.ref(p).remove(),
+    on: (p, cb) => { const r = db.ref(p); const h = s => cb(s.val()); r.on("value", h); return () => r.off("value", h); }
+  };
+}
+let DB;
+
+/* ---------------- shared rendering ---------------- */
+function caseCard(c, showQuote){
+  return `<article class="case">
+    <header class="casehead"><span class="caseid">${esc(c.id)}</span><h2>${esc(c.title)}</h2></header>
+    <p class="pres">${esc(c.presentation)}</p>
+    ${showQuote ? `<blockquote class="quote"><span>${esc(c.quote.who)} says</span>“${esc(c.quote.text)}”</blockquote>` : ""}
+    <div class="obs"><h3>Observations</h3><p>${esc(c.obs)}</p></div>
+  </article>`;
+}
+const sawQuote = (m, idx, group) => !m.split || ((idx + (group || 0)) % 2 === 0);
+
+/* ======================================================
+   HOST
+   ====================================================== */
+const H = { code: null, meta: null, players: {}, resp: {}, watchCase: null, unsubResp: null, all: null, loadingAll: false };
+
+async function hostStart(){
+  document.body.className = "host";
+  const last = localStorage.getItem("hdyd-host-code");
+  let resumable = null;
+  if (last){ const m = await DB.get(root(last) + "/meta"); if (m && m.status !== "ended") resumable = last; }
+  app.innerHTML = `${demoBanner()}<section class="start">
+    <h1 class="title">How did you decide?</h1>
+    <p class="lede">Four cases. Students commit to a first decision, ask for more information, then decide again. Their answers build up live on this screen, without names.</p>
+    <label class="check"><input type="checkbox" id="split" ${CFG.splitQuotesDefault !== false ? "checked" : ""}>
+      <span>Run the anchoring demo. Half the room sees the patient or relative quote on cases A and C, the other half on B and D. Results compare the two groups.</span></label>
+    <div class="row"><button class="btn primary" id="create">Start a session</button>
+    ${resumable ? `<button class="btn" id="resume">Resume session ${resumable}</button>` : ""}</div>
+  </section>`;
+  $("#create").onclick = hostCreate;
+  if (resumable) $("#resume").onclick = () => hostAttach(resumable);
+}
+
+async function hostCreate(){
+  $("#create").disabled = true;
+  let code;
+  for (let i = 0; i < 25; i++){
+    code = Array.from({ length: 4 }, () => ALPHA[Math.floor(Math.random() * ALPHA.length)]).join("");
+    if (!(await DB.get(root(code) + "/meta"))) break;
+  }
+  await DB.set(root(code) + "/meta", { app: "hdyd", status: "lobby", caseIdx: 0, stage: "first", split: $("#split").checked, created: Date.now() });
+  localStorage.setItem("hdyd-host-code", code);
+  hostAttach(code);
+}
+
+function hostAttach(code){
+  H.code = code;
+  DB.on(root(code) + "/meta", m => {
+    H.meta = m;
+    if (!m) return;
+    if (m.caseIdx !== H.watchCase){
+      H.watchCase = m.caseIdx;
+      if (H.unsubResp) H.unsubResp();
+      H.resp = {};
+      H.unsubResp = DB.on(root(code) + "/responses/" + m.caseIdx, r => { H.resp = r || {}; hostRender(); });
+    }
+    if (m.status !== "summary") H.all = null;
+    hostRender();
+  });
+  DB.on(root(code) + "/players", p => { H.players = p || {}; hostRender(); });
+  document.addEventListener("keydown", e => {
+    if (/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)) return;
+    if (e.key === "ArrowRight") hostAdvance();
+    if (e.key === "ArrowLeft") hostBack();
+  });
+}
+
+function joinUrl(code){
+  return location.origin + location.pathname + "?s=" + code + (DEMO && params.has("demo") ? "&demo" : "");
+}
+
+async function hostAdvance(){
+  const m = H.meta; if (!m) return;
+  const p = root(H.code) + "/meta";
+  if (m.status === "lobby") return DB.update(p, { status: "case", caseIdx: 0, stage: "first" });
+  if (m.status === "case"){
+    const i = STAGES.indexOf(m.stage);
+    if (i < STAGES.length - 1) return DB.update(p, { stage: STAGES[i + 1] });
+    if (m.caseIdx < CASES.length - 1) return DB.update(p, { caseIdx: m.caseIdx + 1, stage: "first" });
+    return DB.update(p, { status: "summary" });
+  }
+}
+async function hostBack(){
+  const m = H.meta; if (!m) return;
+  const p = root(H.code) + "/meta";
+  if (m.status === "summary") return DB.update(p, { status: "case", caseIdx: CASES.length - 1, stage: "reveal" });
+  if (m.status === "case"){
+    const i = STAGES.indexOf(m.stage);
+    if (i > 0) return DB.update(p, { stage: STAGES[i - 1] });
+    if (m.caseIdx > 0) return DB.update(p, { caseIdx: m.caseIdx - 1, stage: "reveal" });
+    return DB.update(p, { status: "lobby" });
+  }
+}
+async function hostEnd(){
+  if (!confirm("End this session? Students will see that it has finished.")) return;
+  await DB.update(root(H.code) + "/meta", { status: "ended" });
+  localStorage.removeItem("hdyd-host-code");
+}
+
+function hostRender(){
+  const m = H.meta; if (!m) return;
+  if (m.status === "lobby") return hostLobby();
+  if (m.status === "case") return hostCase();
+  if (m.status === "summary") return hostSummary();
+  if (m.status === "ended"){
+    app.innerHTML = `<section class="start"><h1 class="title">Session ended</h1><p class="lede">Thanks for running it.</p><div class="row"><button class="btn primary" id="again">Start a new session</button></div></section>`;
+    $("#again").onclick = () => location.reload();
+  }
+}
+
+function hostLobby(){
+  const url = joinUrl(H.code);
+  const ps = Object.entries(H.players).sort((a, b) => a[1].joined - b[1].joined);
+  const n = ps.length;
+  app.innerHTML = `${demoBanner()}<section class="lobby">
+    <div class="joinbox">
+      <p class="muted">Scan to join</p>
+      <img class="qr" src="https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=0&data=${encodeURIComponent(url)}" alt="QR code linking to ${esc(url)}">
+      <p class="url">${esc(url.replace(/^https?:\/\//, ""))}</p>
+      <p class="muted">Session code</p>
+      <div class="code">${H.code}</div>
+    </div>
+    <div>
+      <h1 class="title">How did you decide?</h1>
+      <p class="lede">Work through each case on your phone. Nobody on this screen sees who answered what. Notice how you decide, not just what you decide.</p>
+      <div class="count"><b>${n}</b> ${n === 1 ? "person" : "people"} in</div>
+      <div class="chips">${ps.map(([id, p]) => `<span class="chip">${esc(p.name)}<button data-kick="${id}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join("")}</div>
+      <div class="row"><button class="btn primary" id="go" ${n ? "" : "disabled"}>Start case A</button>
+      <button class="btn ghost" id="end">End session</button></div>
+      ${H.meta.split ? `<p class="small muted">Anchoring demo is on.</p>` : ""}
+    </div>
+  </section>`;
+  $("#go").onclick = hostAdvance;
+  $("#end").onclick = hostEnd;
+  $$("[data-kick]").forEach(b => b.onclick = () => DB.remove(root(H.code) + "/players/" + b.dataset.kick));
+}
+
+function hostBar(m){
+  const si = STAGES.indexOf(m.stage);
+  return `<div class="hostbar">
+    <div class="stages" aria-label="Stage">${STAGES.map((s, i) => `<span class="stage ${i === si ? "on" : i < si ? "done" : ""}">${STAGE_LABEL[s]}</span>`).join("")}</div>
+    <span class="sessioncode">Case ${m.caseIdx + 1} of ${CASES.length}. Join code ${H.code}</span>
+  </div>`;
+}
+
+function nextLabel(m){
+  const nextStage = { first: "Open investigation", investigate: "Show results", results: "Reveal the outcome" }[m.stage];
+  if (nextStage) return nextStage;
+  return m.caseIdx < CASES.length - 1 ? `Go to case ${CASES[m.caseIdx + 1].id}` : "See the session summary";
+}
+
+function hostCase(){
+  const m = H.meta, c = CASES[m.caseIdx];
+  const n = Object.keys(H.players).length;
+  const rs = Object.values(H.resp);
+  const controls = `<div class="controls"><button class="btn primary" id="next">${nextLabel(m)}</button><button class="btn ghost" id="back">Back</button></div>`;
+  if (m.stage === "first" || m.stage === "investigate"){
+    const done = rs.filter(r => m.stage === "first" ? r.d1 : r.d2).length;
+    const pct = n ? Math.round(100 * done / n) : 0;
+    const msg = m.stage === "first"
+      ? "Read the case. Make a first decision and rate your confidence. Go with your gut."
+      : `You can ask for ${MAX_PICKS} more things. Choose carefully, then make your final decision.`;
+    app.innerHTML = `${demoBanner()}${hostBar(m)}<div class="split2">
+      ${caseCard(c, !m.split)}
+      <aside class="progress">
+        <p class="instruct">${msg}</p>
+        <div class="bignum">${done}<small> of ${n}</small></div>
+        <div class="meter"><i style="width:${pct}%"></i></div>
+        <p class="muted small">${m.stage === "first" ? "First decisions locked in" : "Final decisions locked in"}${m.split ? ". The quote is hidden here because only half the room sees it." : ""}</p>
+        ${controls}
+      </aside></div>`;
+  } else {
+    app.innerHTML = `${demoBanner()}${hostBar(m)}${dashboard(c, rs, m.stage === "reveal", m)}${controls}`;
+  }
+  $("#next").onclick = hostAdvance;
+  $("#back").onclick = hostBack;
+}
+
+function countBy(rs, field){
+  const o = Object.fromEntries(DECISIONS.map(d => [d.id, 0]));
+  rs.forEach(r => { if (r[field] && o[r[field]] != null) o[r[field]]++; });
+  return o;
+}
+
+function stackBar(counts){
+  const tot = Object.values(counts).reduce((a, b) => a + b, 0);
+  if (!tot) return `<div class="stack"></div>`;
+  return `<div class="stack">${DECISIONS.map(d => counts[d.id] ? `<span style="width:${100 * counts[d.id] / tot}%;background:${dcol(d.id)}" title="${esc(d.label)}: ${counts[d.id]}"></span>` : "").join("")}</div>`;
+}
+
+function dashboard(c, rs, reveal, m){
+  const first = countBy(rs, "d1"), fin = countBy(rs, "d2");
+  const max = Math.max(1, ...Object.values(first), ...Object.values(fin));
+  const decisionRows = DECISIONS.map(d => `<div class="drow">
+      <div class="dlabel"><span>${esc(d.label)}</span>${reveal ? badge(c.ratings[d.id]) : ""}</div>
+      <div class="bar"><span class="lab">First look</span><span class="track"><span class="fill" style="display:block;width:${100 * first[d.id] / max}%;background:${dcol(d.id)};opacity:.45"></span></span><span class="n">${first[d.id]}</span></div>
+      <div class="bar"><span class="lab">Final</span><span class="track"><span class="fill" style="display:block;width:${100 * fin[d.id] / max}%;background:${dcol(d.id)}"></span></span><span class="n">${fin[d.id]}</span></div>
+    </div>`).join("");
+
+  const c1 = avg(rs.filter(r => r.c1).map(r => r.c1));
+  const c2 = avg(rs.filter(r => r.c2).map(r => r.c2));
+  const both = rs.filter(r => r.d1 && r.d2);
+  const changed = both.filter(r => r.d1 !== r.d2).length;
+
+  let anchor = "";
+  if (m.split){
+    const saw = rs.filter(r => r.d1 && r.q), not = rs.filter(r => r.d1 && !r.q);
+    anchor = `<section class="panel span6"><h3>Did the quote change first decisions?</h3>
+      <blockquote class="quote"><span>${esc(c.quote.who)} says</span>“${esc(c.quote.text)}”</blockquote>
+      <p class="small"><b>Saw the quote</b> <span class="muted">(${saw.length})</span></p>${stackBar(countBy(saw, "d1"))}
+      <p class="small"><b>Didn’t see it</b> <span class="muted">(${not.length})</span></p>${stackBar(countBy(not, "d1"))}
+      <div class="legend">${DECISIONS.map(d => `<span><i style="background:${dcol(d.id)}"></i>${esc(d.label)}</span>`).join("")}</div>
+    </section>`;
+  }
+
+  const pickCount = Object.fromEntries(c.info.map(i => [i.id, 0]));
+  rs.forEach(r => (r.picks || []).forEach(id => { if (pickCount[id] != null) pickCount[id]++; }));
+  const pmax = Math.max(1, ...Object.values(pickCount));
+  const sorted = c.info.slice().sort((a, b) => pickCount[b.id] - pickCount[a.id]);
+  const others = rs.map(r => (r.other || "").trim()).filter(Boolean).slice(0, 8);
+  const asked = `<section class="panel span6"><h3>What you asked for</h3>
+    <ul class="asked">${sorted.map(i => `<li class="${reveal && i.key ? "key" : ""}"><span>${esc(i.label)}${reveal && i.key ? ` <span class="keytag">Key finding</span>` : ""}</span><b>${pickCount[i.id]}</b><span class="track"><span class="fill" style="display:block;width:${100 * pickCount[i.id] / pmax}%"></span></span></li>`).join("")}</ul>
+    ${others.length ? `<p class="small muted" style="margin-top:12px">You also wanted to know:</p><div class="dxchips">${others.map(o => `<span>${esc(o)}</span>`).join("")}</div>` : ""}
+  </section>`;
+
+  const dx = {};
+  rs.forEach(r => { const t = (r.dx || "").trim(); if (t){ const k = t.toLowerCase(); dx[k] = dx[k] || { t, n: 0 }; dx[k].n++; } });
+  const dxs = Object.values(dx).sort((a, b) => b.n - a.n).slice(0, 14);
+
+  const truth = reveal ? `<section class="panel span12 truth"><h3>What it turned out to be</h3>
+      <div class="big">${esc(c.truth.title)}</div><p>${esc(c.truth.summary)}</p>
+      <ul>${c.truth.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul></section>` : "";
+
+  return `<div class="dash">
+    ${truth}
+    <section class="panel ${m.split ? "span6" : "span7"}"><h3>What you decided</h3>${decisionRows}</section>
+    <section class="panel ${m.split ? "span6" : "span5"}"><h3>Confidence</h3>
+      <div class="stat"><div><b>${fmt1(c1)}</b><span class="muted small">first look</span></div><div><b>${fmt1(c2)}</b><span class="muted small">final</span></div><div><b>${changed}</b><span class="muted small">changed their mind</span></div></div>
+      <h3 style="margin-top:22px">Working diagnoses</h3>
+      ${dxs.length ? `<div class="dxchips">${dxs.map(d => `<span>${esc(d.t)}${d.n > 1 ? `<b>×${d.n}</b>` : ""}</span>`).join("")}</div>` : `<p class="muted small">None yet.</p>`}
+    </section>
+    ${anchor}
+    ${asked}
+  </div>`;
+}
+
+/* ---- summary ---- */
+async function hostSummary(){
+  if (!H.all){
+    if (H.loadingAll) return;
+    H.loadingAll = true;
+    H.all = (await DB.get(root(H.code) + "/responses")) || {};
+    H.loadingAll = false;
+  }
+  const finals = [];
+  const perCase = CASES.map((c, idx) => {
+    const rs = Object.values(H.all[idx] || {});
+    rs.forEach(r => { if (r.d2 && r.c2) finals.push({ c: r.c2, safe: RATING[c.ratings[r.d2]].safe }); });
+    const both = rs.filter(r => r.d1 && r.d2);
+    const changed = both.filter(r => r.d1 !== r.d2);
+    const fixed = changed.filter(r => !RATING[c.ratings[r.d1]].safe && RATING[c.ratings[r.d2]].safe).length;
+    const keyIds = c.info.filter(i => i.key).map(i => i.id);
+    let picks = 0, keyPicks = 0;
+    rs.forEach(r => (r.picks || []).forEach(id => { picks++; if (keyIds.includes(id)) keyPicks++; }));
+    const safeRate = arr => arr.length ? arr.filter(r => RATING[c.ratings[r.d1]].safe).length / arr.length : null;
+    const first = rs.filter(r => r.d1);
+    return { c, changed: changed.length, fixed, keyPct: picks ? keyPicks / picks : null,
+      sawSafe: safeRate(first.filter(r => r.q)), notSafe: safeRate(first.filter(r => !r.q)),
+      firstSafe: safeRate(first), finalSafe: (() => { const f = rs.filter(r => r.d2); return f.length ? f.filter(r => RATING[c.ratings[r.d2]].safe).length / f.length : null; })() };
+  });
+  const bands = [[1, 3], [4, 6], [7, 8], [9, 10]].map(([lo, hi]) => {
+    const inB = finals.filter(f => f.c >= lo && f.c <= hi);
+    return { lo, hi, n: inB.length, rate: inB.length ? inB.filter(f => f.safe).length / inB.length : null };
+  });
+  const pct = r => r == null ? "–" : Math.round(r * 100) + "%";
+  const pbar = (r, colour) => `<span class="track"><span class="fill" style="display:block;width:${r == null ? 0 : r * 100}%;background:${colour}"></span></span>`;
+  const m = H.meta;
+
+  app.innerHTML = `${demoBanner()}<div class="hostbar"><h1 class="title" style="font-size:clamp(36px,4.5vw,64px)">How did you decide?</h1><span class="sessioncode">Session ${H.code}</span></div>
+  <div class="dash">
+    <section class="panel span6"><h3>Did confidence match safety?</h3>
+      <p class="small muted">Share of final decisions rated appropriate or acceptable, by how confident people felt.</p>
+      ${bands.map(b => `<div class="bar" style="font-size:.9em;margin:12px 0"><span class="lab">${b.lo}–${b.hi}</span>${pbar(b.rate, "var(--green)")}<span class="n" style="width:4.5em">${pct(b.rate)}</span><span class="muted small" style="width:3.5em">n=${b.n}</span></div>`).join("")}
+    </section>
+    <section class="panel span6"><h3>Did investigating help?</h3>
+      ${perCase.map(p => `<div class="drow"><div class="dlabel"><span>Case ${p.c.id}: ${esc(p.c.truth.title)}</span></div>
+        <div class="bar"><span class="lab">First look</span>${pbar(p.firstSafe, "var(--r-acceptable)")}<span class="n" style="width:3.5em">${pct(p.firstSafe)}</span></div>
+        <div class="bar"><span class="lab">Final</span>${pbar(p.finalSafe, "var(--green)")}<span class="n" style="width:3.5em">${pct(p.finalSafe)}</span></div>
+        <p class="small muted">${p.changed} changed their mind, ${p.fixed} of them from an unsafe or not ideal choice to a safe one. ${pct(p.keyPct)} of questions asked were key findings.</p></div>`).join("")}
+    </section>
+    ${m.split ? `<section class="panel span12"><h3>The anchoring demo</h3>
+      <p class="small muted">Half of you never saw the quotes. Share of first decisions rated safe, with and without the quote.</p>
+      <div class="dash" style="margin-top:8px">${perCase.map(p => `<div class="qcell">
+        <p><b>Case ${p.c.id}</b> <span class="muted small">“${esc(p.c.quote.text)}”</span></p>
+        <div class="bar"><span class="lab">Saw it</span>${pbar(p.sawSafe, "var(--d-ed)")}<span class="n" style="width:3.5em">${pct(p.sawSafe)}</span></div>
+        <div class="bar"><span class="lab">Didn’t</span>${pbar(p.notSafe, "var(--d-gp)")}<span class="n" style="width:3.5em">${pct(p.notSafe)}</span></div>
+      </div>`).join("")}</div></section>` : ""}
+  </div>
+  <div class="controls"><button class="btn primary" id="csv">Download results (CSV)</button><button class="btn ghost" id="back">Back</button><button class="btn ghost" id="end">End session</button></div>`;
+  $("#csv").onclick = downloadCsv;
+  $("#back").onclick = hostBack;
+  $("#end").onclick = hostEnd;
+}
+
+function downloadCsv(){
+  const rows = [["Name", "Case", "Saw quote", "First decision", "First confidence", "Asked for", "Also wanted to know", "Final decision", "Working diagnosis", "Final confidence", "Final rating", "Key findings asked"]];
+  CASES.forEach((c, idx) => {
+    const rs = H.all[idx] || {};
+    Object.entries(rs).forEach(([pid, r]) => {
+      const name = (H.players[pid] || {}).name || "(left)";
+      const picks = (r.picks || []).map(id => (c.info.find(i => i.id === id) || {}).label || id);
+      const keyN = (r.picks || []).filter(id => (c.info.find(i => i.id === id) || {}).key).length;
+      rows.push([name, c.id, m(r.q), r.d1 ? DEC[r.d1].label : "", r.c1 || "", picks.join("; "), r.other || "", r.d2 ? DEC[r.d2].label : "", r.dx || "", r.c2 || "", r.d2 ? RATING[c.ratings[r.d2]].label : "", keyN]);
+    });
+  });
+  function m(q){ return H.meta.split ? (q ? "Yes" : "No") : "Yes"; }
+  const csv = "\ufeff" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = `how-did-you-decide-${H.code}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ======================================================
+   STUDENT
+   ====================================================== */
+const P = { code: null, pid: null, me: null, meta: null, resp: {}, key: null, edit1: false, edit2: false, draft: {} };
+
+async function playerStart(){
+  document.body.className = "player";
+  const code = (params.get("s") || "").toUpperCase();
+  const pid = code && PSTORE.getItem("hdyd-pid-" + code);
+  if (pid){
+    const me = await DB.get(root(code) + "/players/" + pid);
+    if (me) return playerAttach(code, pid);
+  }
+  playerJoin(code);
+}
+
+function playerJoin(prefill){
+  app.innerHTML = `${demoBanner()}<section class="join">
+    <h1 class="title">How did you decide?</h1>
+    <label class="field">Session code<input type="text" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(prefill || "")}"></label>
+    <label class="field">First name or nickname<input type="text" id="name" maxlength="20" autocomplete="given-name" value="${esc(localStorage.getItem("hdyd-name") || "")}"></label>
+    <button class="btn primary wide" id="join">Join</button>
+    <p class="err" id="err" role="alert"></p>
+    <p class="small muted">Your name only shows in the waiting room. Answers on the big screen are anonymous.</p>
+  </section>`;
+  const go = async () => {
+    const code = $("#code").value.trim().toUpperCase(), name = $("#name").value.trim();
+    if (code.length !== 4) return $("#err").textContent = "Enter the 4-letter code from the big screen.";
+    if (!name) return $("#err").textContent = "Enter a first name or nickname.";
+    $("#join").disabled = true;
+    const meta = await DB.get(root(code) + "/meta");
+    if (!meta || meta.app !== "hdyd"){ $("#join").disabled = false; return $("#err").textContent = "No session with that code. Check the big screen."; }
+    if (meta.status === "ended"){ $("#join").disabled = false; return $("#err").textContent = "That session has finished."; }
+    const players = (await DB.get(root(code) + "/players")) || {};
+    const group = Object.keys(players).length % 2;
+    const pid = rid();
+    await DB.set(root(code) + "/players/" + pid, { name, group, joined: Date.now() });
+    localStorage.setItem("hdyd-name", name);
+    PSTORE.setItem("hdyd-pid-" + code, pid);
+    playerAttach(code, pid);
+  };
+  $("#join").onclick = go;
+  $("#name").addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+}
+
+function playerAttach(code, pid){
+  P.code = code; P.pid = pid;
+  history.replaceState(null, "", location.pathname + "?s=" + code + (DEMO && params.has("demo") ? "&demo" : ""));
+  DB.on(root(code) + "/players/" + pid, me => {
+    if (!me && P.me){ PSTORE.removeItem("hdyd-pid-" + code); return playerJoin(code); }
+    P.me = me; playerRender();
+  });
+  DB.on(root(code) + "/meta", m => { P.meta = m; playerRender(); });
+}
+
+const rpath = idx => root(P.code) + "/responses/" + idx + "/" + P.pid;
+async function myResp(idx){
+  if (!P.resp[idx]) P.resp[idx] = (await DB.get(rpath(idx))) || {};
+  return P.resp[idx];
+}
+async function saveResp(idx, patch){
+  P.resp[idx] = Object.assign(P.resp[idx] || {}, patch);
+  await DB.update(rpath(idx), patch);
+}
+
+async function playerRender(force){
+  const m = P.meta, me = P.me;
+  if (!m || !me) return;
+  const key = [m.status, m.caseIdx, m.stage].join("|");
+  if (key === P.key && !force) return;
+  if (key !== P.key){ P.edit1 = false; P.edit2 = false; P.draft = {}; }
+  P.key = key;
+
+  if (m.status === "lobby"){
+    app.innerHTML = `${demoBanner()}<div class="locked-card"><p class="muted">You’re in</p><div class="big">${esc(me.name)}</div><div class="wait"><span class="dot"></span>Watch the big screen. The first case is on its way.</div></div>`;
+    return;
+  }
+  if (m.status === "ended"){
+    app.innerHTML = `<div class="locked-card"><div class="big">Session finished</div><p>Thanks for taking part.</p></div>`;
+    return;
+  }
+  if (m.status === "summary") return playerSummary();
+
+  const idx = m.caseIdx, c = CASES[idx];
+  const r = await myResp(idx);
+  if (P.key !== key) return; // moved on while loading
+  const q = sawQuote(m, idx, me.group);
+
+  if (m.stage === "first" || (m.stage === "investigate" && !r.d1)){
+    if (r.d1 && !P.edit1) return lockedFirst(c, r);
+    return firstForm(c, q, idx, m.stage === "investigate");
+  }
+  if (m.stage === "investigate"){
+    if (r.d2 && !P.edit2) return lockedFinal(c, r, "Final decision locked in");
+    return investigateForm(c, q, idx, r);
+  }
+  if (m.stage === "results") return lockedFinal(c, r, "Results are on the big screen");
+  if (m.stage === "reveal") return playerReveal(c, r);
+}
+
+function decisionButtons(sel){
+  return `<div class="choices" role="group" aria-label="Decision">${DECISIONS.map(d => `<button class="choice" style="--c:${dcol(d.id)}" data-dec="${d.id}" aria-pressed="${sel === d.id}">${esc(d.label)}</button>`).join("")}</div>`;
+}
+function confButtons(sel){
+  return `<div class="conf" role="group" aria-label="Confidence from 1 to 10">${Array.from({ length: 10 }, (_, i) => `<button data-conf="${i + 1}" aria-pressed="${sel === i + 1}">${i + 1}</button>`).join("")}</div>
+  <div class="confends"><span>Not confident</span><span>Very confident</span></div>`;
+}
+function wireChoices(scope, onChange){
+  scope.querySelectorAll("[data-dec]").forEach(b => b.onclick = () => {
+    scope.querySelectorAll("[data-dec]").forEach(x => x.setAttribute("aria-pressed", x === b)); onChange("d", b.dataset.dec); });
+  scope.querySelectorAll("[data-conf]").forEach(b => b.onclick = () => {
+    scope.querySelectorAll("[data-conf]").forEach(x => x.setAttribute("aria-pressed", x === b)); onChange("c", +b.dataset.conf); });
+}
+
+function firstForm(c, q, idx, late){
+  const r = P.resp[idx] || {};
+  const d = { d: r.d1 || null, c: r.c1 || null };
+  app.innerHTML = `${demoBanner()}${caseCard(c, q)}
+    <div class="sect"><h3>First look</h3>
+    ${late ? `<p class="small muted">The others have moved on. Make a quick first call, then you can investigate.</p>` : `<p class="small muted">Go with your gut. You can ask for more information next.</p>`}
+    <p><b>What would you do?</b></p>${decisionButtons(d.d)}
+    <p style="margin-top:16px"><b>How confident are you?</b></p>${confButtons(d.c)}
+    <button class="btn primary wide" id="lock" style="margin-top:20px" disabled>Lock in first decision</button></div>`;
+  const lock = $("#lock");
+  const upd = () => lock.disabled = !(d.d && d.c);
+  wireChoices(app, (k, v) => { d[k] = v; upd(); });
+  upd();
+  lock.onclick = async () => {
+    lock.disabled = true;
+    await saveResp(idx, { d1: d.d, c1: d.c, q, t1: Date.now() });
+    P.edit1 = false; playerRender(true);
+  };
+}
+function lockedFirst(c, r){
+  app.innerHTML = `${demoBanner()}<div class="locked-card"><p class="muted">Case ${esc(c.id)}, first look</p>
+    <div class="big">${esc(DEC[r.d1].label)}</div><p>Confidence ${r.c1} out of 10</p>
+    <div class="wait"><span class="dot"></span>Locked in. You’ll be able to investigate next.</div>
+    <div class="row"><button class="btn ghost" id="chg">Change my answer</button></div></div>`;
+  $("#chg").onclick = () => { P.edit1 = true; playerRender(true); };
+}
+
+function investigateForm(c, q, idx, r){
+  const picks = (r.picks || []).slice();
+  const d = { d: r.d2 || null, c: r.c2 || null };
+  const askHtml = i => {
+    const got = picks.includes(i.id);
+    const out = !got && picks.length >= MAX_PICKS;
+    return `<li><button class="ask ${got ? "got" : ""} ${out ? "locked" : ""}" data-ask="${i.id}" ${got || out ? "disabled" : ""} aria-pressed="${got}">${esc(i.label)}${got ? `<span class="find">${esc(i.finding)}</span>` : ""}</button></li>`;
+  };
+  app.innerHTML = `${demoBanner()}<details class="casewrap"><summary>Case ${esc(c.id)}: ${esc(c.title)} (tap to re-read)</summary>${caseCard(c, q)}</details>
+    <div class="sect"><h3>Ask for more</h3>
+      <p>You can ask for ${MAX_PICKS} things. Choose carefully. <span class="left" id="left"></span></p>
+      <ul class="asks" id="asks">${c.info.map(askHtml).join("")}</ul>
+      <label class="field">Anything else you’d want to know? <span class="muted small">(optional)</span><input type="text" id="other" maxlength="80" value="${esc(r.other || "")}"></label>
+    </div>
+    <div class="sect"><h3>Final decision</h3>
+      <p class="small muted">Your first look: ${esc(DEC[r.d1].label)}, confidence ${r.c1}.</p>
+      ${decisionButtons(d.d)}
+      <label class="field">Working diagnosis<input type="text" id="dx" maxlength="60" value="${esc(r.dx || "")}"></label>
+      <p><b>How confident are you now?</b></p>${confButtons(d.c)}
+      <button class="btn primary wide" id="lock" style="margin-top:20px" disabled>Lock in final decision</button>
+    </div>`;
+  const left = $("#left");
+  const updLeft = () => { const n = MAX_PICKS - picks.length; left.textContent = n ? `${n} left` : "All used"; };
+  updLeft();
+  const onAsk = async id => {
+    if (picks.length >= MAX_PICKS || picks.includes(id)) return;
+    picks.push(id);
+    $("#asks").innerHTML = c.info.map(askHtml).join("");
+    wireAsks();
+    updLeft();
+    await saveResp(idx, { picks: picks.slice() });
+  };
+  const wireAsks = () => $$("[data-ask]").forEach(b => b.onclick = () => onAsk(b.dataset.ask));
+  wireAsks();
+  const lock = $("#lock");
+  const upd = () => lock.disabled = !(d.d && d.c);
+  wireChoices($$(".sect")[1], (k, v) => { d[k] = v; upd(); });
+  upd();
+  lock.onclick = async () => {
+    lock.disabled = true;
+    await saveResp(idx, { d2: d.d, c2: d.c, dx: $("#dx").value.trim(), other: $("#other").value.trim(), picks: picks.slice(), t2: Date.now() });
+    P.edit2 = false; playerRender(true);
+  };
+}
+
+function lockedFinal(c, r, heading){
+  if (!r.d2){
+    app.innerHTML = `${demoBanner()}<div class="locked-card"><p class="muted">Case ${esc(c.id)}</p><div class="big">${esc(heading)}</div><div class="wait"><span class="dot"></span>Watch the big screen.</div></div>`;
+    return;
+  }
+  const canEdit = P.meta.stage === "investigate";
+  app.innerHTML = `${demoBanner()}<div class="locked-card"><p class="muted">Case ${esc(c.id)}. ${esc(heading)}</p>
+    <div class="big">${esc(DEC[r.d2].label)}</div>
+    <p>${r.dx ? `Working diagnosis: <b>${esc(r.dx)}</b>. ` : ""}Confidence ${r.c2} out of 10.</p>
+    <p class="small muted">First look was ${esc(DEC[r.d1].label)} at ${r.c1} out of 10.</p>
+    <div class="wait"><span class="dot"></span>Watch the big screen.</div>
+    ${canEdit ? `<div class="row"><button class="btn ghost" id="chg">Change my answer</button></div>` : ""}</div>`;
+  if (canEdit) $("#chg").onclick = () => { P.edit2 = true; playerRender(true); };
+}
+
+function playerReveal(c, r){
+  const keys = c.info.filter(i => i.key);
+  const picks = r.picks || [];
+  const got = keys.filter(k => picks.includes(k.id)).length;
+  app.innerHTML = `${demoBanner()}<div class="verdict"><div class="small">Case ${esc(c.id)} turned out to be</div><div class="big">${esc(c.truth.title)}</div></div>
+    <div class="mine">
+      ${r.d1 ? `<div><span>First look: <b>${esc(DEC[r.d1].label)}</b></span>${badge(c.ratings[r.d1])}</div>` : ""}
+      ${r.d2 ? `<div><span>Final: <b>${esc(DEC[r.d2].label)}</b></span>${badge(c.ratings[r.d2])}</div>` : `<div><span>No final decision recorded</span></div>`}
+    </div>
+    <div class="sect"><h3>Key findings</h3><p class="small muted">You asked for ${got} of ${keys.length}.</p>
+      <ul class="keylist">${keys.map(k => `<li><b>${picks.includes(k.id) ? "✓ " : ""}${esc(k.label)}</b>${esc(k.finding)}</li>`).join("")}</ul></div>
+    <div class="sect"><h3>Why it matters</h3><ul class="points">${c.truth.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul></div>`;
+}
+
+async function playerSummary(){
+  const key = P.key;
+  const all = await Promise.all(CASES.map((c, i) => myResp(i)));
+  if (P.key !== key) return;
+  const safeC = [], unsafeC = [];
+  const rows = CASES.map((c, i) => {
+    const r = all[i];
+    if (r.d2 && r.c2) (RATING[c.ratings[r.d2]].safe ? safeC : unsafeC).push(r.c2);
+    return `<div><span><b>Case ${esc(c.id)}</b> ${r.d2 ? esc(DEC[r.d2].label) : "No final decision"}</span>${r.d2 ? badge(c.ratings[r.d2]) : ""}</div>`;
+  }).join("");
+  const a = avg(safeC), b = avg(unsafeC);
+  app.innerHTML = `${demoBanner()}<div class="verdict"><div class="small">Your session</div><div class="big">How did you decide?</div></div>
+    <div class="mine">${rows}</div>
+    <div class="locked-card"><p><b>Your confidence</b></p>
+    <p>${a != null ? `Average ${fmt1(a)} out of 10 when your final decision was safe.` : "No safe final decisions recorded."}</p>
+    <p>${b != null ? `Average ${fmt1(b)} out of 10 when it wasn’t.` : "No unsafe or not ideal final decisions. Nice work."}</p>
+    <p class="small muted">If those two numbers are close, confidence isn’t telling you much. That’s worth knowing about yourself.</p></div>`;
+}
+
+/* ---------------- boot ---------------- */
+(async () => {
+  try { DB = DEMO ? makeDemoDB() : await makeFirebaseDB(); }
+  catch(e){ app.innerHTML = `<div class="locked-card"><div class="big">Couldn’t connect</div><p>Check the Firebase settings in config.js, especially databaseURL, and that this device is online.</p></div>`; return; }
+  IS_HOST ? hostStart() : playerStart();
+})();
+</script>
+</body>
+</html>
